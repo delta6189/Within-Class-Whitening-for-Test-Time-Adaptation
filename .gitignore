@@ -1,0 +1,13 @@
+output/
+logs/
+exps/
+docs/
+results/
+.claude/
+*.md
+__pycache__/
+*.pyc
+models/*.pth
+*.pt
+*.npz
+reproduce_main_table.sh
