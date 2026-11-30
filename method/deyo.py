@@ -12,7 +12,7 @@ import torchvision
 import math
 import numpy as np
 from einops import rearrange
-# MixTTA plugin (official implementation, MixTTA-rebuttal/deyo.py; 2026-09-29). Active only with --plugin_mixtta 1;
+# MixTTA plugin 
 #   with the flag off this file is the untouched DeYO baseline. (method/deyo_mixtta.py = the official file verbatim, reference.)
 from method.mixtta import get_mixtta_model_optim, get_mixtta_layer_names, spectral_projection
 from method.mixtta import set_record_feature, clear_feature_record, filter_feature_record

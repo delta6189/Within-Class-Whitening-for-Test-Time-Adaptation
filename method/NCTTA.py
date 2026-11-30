@@ -16,7 +16,7 @@ official class, with the TTAB framework objects (meta_conf, Batch, model selecti
 
 Official defaults (ttab/configs/algorithms.py, parameters.py): thre_ent = margin_ent = 0.4 ln C, reweight_ent 1, nu 5, eta 1, scale 5,
 top_k 10, mix_prob_weight 0.3, lr 1e-3, batch 64. The paper's ViT-B/16 is timm `vit_base_patch16_224.augreg2_in21k_ft_in1k`
-(--vit_timm_tag); with that checkpoint this file reproduces the official code (gate in docs/campaign_log.md, 2026-10-09).
+(--vit_timm_tag); with that checkpoint this file reproduces the official code.
 
 The feature is the output of `fc_norm` (ViT) / `global_pool` (timm ResNet), L2-normalised, as in the official hook — i.e. the head
 input BEFORE any head pre-hook (WCW): with --plugin_wcw 1 the head reads the whitened feature while the NC loss aligns the raw one.

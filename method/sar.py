@@ -11,7 +11,7 @@ import torch.jit
 import math
 import numpy as np
 from method import WCW                      # WCW plug-in: the SAM second forward (perturbed weights, same batch) is excluded from the running statistics (transformed, not accumulated)
-# MixTTA plugin (official implementation, MixTTA-rebuttal/sar.py 2026-09-20; 2026-09-29). Active only with --plugin_mixtta 1:
+# MixTTA plugin 
 #   LoRA-FC layers injected in the ctor, SAM rebuilt over affine+LoRA params, spectral projection before second_step().
 from method.mixtta import get_mixtta_model_optim, get_mixtta_layer_names, spectral_projection
 from method.mixtta import set_record_feature, clear_feature_record, filter_feature_record

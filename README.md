@@ -66,34 +66,34 @@ The sample orders of the label-shift scenario are included in `dataset/` for see
 
 ## Usage
 
-All experiments of the main tables (Tables 1 and 6 of the paper) are launched through **`exp_run.sh`**.
-It enumerates backbones × scenarios × methods × seeds, keeps a work queue, and runs one job per entry of
-`GPUS`. Each job writes a log to `logs/main_table/<Backbone>.<Scenario>.<Method>.<seed>.log`
-(for example `ViT-B16.Mild.SAR+WCW.2023.log`) and one JSON per corruption to `output/main_table/`.
+Every experiment is launched through **`exp_run.sh`**. One call runs one experiment, selected by environment
+variables, and ends in a single `python main.py` command. Set the paths at the top of the script (or export them) first.
 
 ```bash
-export PYTHON=/path/to/env/bin/python
-export IMAGENET_C_DIR=/path/to/ImageNet-C IMAGENET_VARIANTS_ROOT=/path/to/imagenet_variants IMAGENET_VAL_DIR=/path/to/imagenet/val
+# DeYO + WCW on ViT-B/16, mild scenario (the defaults)
+GPU=0 bash exp_run.sh
 
-# Default: every method of Tables 1 and 6, both backbones, six scenarios, three seeds
-GPUS="0 1 2 3" bash exp_run.sh run
+# DeYO and DeYO + WCW on ResNet-50 GN under label shifts
+MODEL=resnet50_gn_timm METHOD=deyo PLUGIN=none SCENARIO=label_shifts SEED=2023 GPU=0 bash exp_run.sh
+MODEL=resnet50_gn_timm METHOD=deyo PLUGIN=wcw  SCENARIO=label_shifts SEED=2023 GPU=0 bash exp_run.sh
 
-# Any subset: DeYO and DeYO+WCW on ResNet-50 GN, label shifts, seed 2023
-MODELS="resnet50_gn_timm" SCENARIOS="label_shifts" ARMS="deyo deyo+wcw" SEEDS="2023" GPUS="0" bash exp_run.sh run
+# DomainNet-126, real -> clipart
+SCENARIO=domainnet DOMAINNET_SOURCE=real DOMAINNET_TARGET=clipart GPU=0 bash exp_run.sh
 
-bash exp_run.sh list      # print the job grid
-bash exp_run.sh plan      # pending jobs and an estimate of the GPU-hours
+# One row of the main tables over the three seeds
+for seed in 2023 2024 2025; do METHOD=sar PLUGIN=wcw SEED=$seed GPU=0 bash exp_run.sh; done
 ```
 
 | Variable | Values | Paper |
 |:--|:--|:--|
-| `MODELS` | `vitbase_timm`, `resnet50_gn_timm` | ViT-B/16, ResNet-50 GN |
-| `SCENARIOS` | `normal`, `label_shifts`, `batch_size_1`, `mixed_shifts`, `imagenet_r`, `imagenet_sketch` | Mild, Label shifts, Batch size 1, Mixed shifts, IN-R, IN-Sketch |
-| `ARMS` | `source`, `sar`, `deyo`, `recap`, each optionally with `+tca`, `+neo`, `+mixtta`, `+wcw` | Source, SAR, DeYO, ReCAP; +TCA, +NEO, +MixTTA, +WCW |
-| `SEEDS` | `2023 2024 2025` | the three seeds of every reported mean ± std |
-| `GPUS` | one worker per entry, e.g. `"0 1 2 3"` | — |
+| `MODEL` | `vitbase_timm`, `resnet50_gn_timm` | ViT-B/16, ResNet-50 GN |
+| `METHOD` | `source`, `sar`, `deyo`, `recap` (also `no_adapt`, `tent`, `eata`, `cotta`) | Source, SAR, DeYO, ReCAP |
+| `PLUGIN` | `none`, `wcw`, `neo`, `tca`, `mixtta` (continual: `wcw_continual`, `neo_continual`) | —, +WCW, +NEO, +TCA, +MixTTA |
+| `SCENARIO` | `normal`, `label_shifts`, `batch_size_1`, `mixed_shifts`, `imagenet_r`, `imagenet_sketch` (also `continual`, `domainnet`) | Mild, Label shifts, Batch size 1, Mixed shifts, IN-R, IN-Sketch |
+| `SEED` | `2023`, `2024`, `2025` | the three seeds of every reported mean ± std |
 
-A batch-size-1 job takes several hours; up to four of them fit on one GPU (`GPUS="0 0 0 0"`).
+The log and one JSON per corruption are written to `output/<MODEL>.<SCENARIO>.<METHOD>+<PLUGIN>.<SEED>/`;
+a rerun skips the corruptions whose JSON already exists. A batch-size-1 run takes several hours.
 
 A single run without the runner:
 
@@ -109,9 +109,22 @@ python main.py --model vitbase_timm --method deyo --plugin_wcw 1 --exp_type norm
 
 ## Results
 
-`results/main_table/` holds the numbers of Tables 1, 6 and 8–10 (`results_full.md`, `_results.json`), the logs they were
-generated from (`logs_main_table.tar.gz`) and the generator script. The hyperparameters of every method are listed in
-Table 4 of the paper and are the defaults of `main.py`.
+Top-1 accuracy (%), mean and standard deviation over three seeds. Bold values denote the best result within each block.
+Since MixTTA requires parameter updates, the Source+MixTTA row is left blank.
+
+**ResNet-50 GN** (Table 1 of the paper)
+
+<p align="center">
+<img src="./figures/main_results_resnet50_gn.png" alt="Main results on ResNet-50 GN" width="80%" />
+</p>
+
+**ViT-B/16** (Table 6 of the paper)
+
+<p align="center">
+<img src="./figures/main_results_vit_b16.png" alt="Main results on ViT-B/16" width="80%" />
+</p>
+
+The hyperparameters of every method are listed in Table 4 of the paper and are the defaults of `main.py`.
 
 ## Acknowledgment
 

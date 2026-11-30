@@ -57,9 +57,9 @@ def get_args():
 
     # ── data / run ──────────────────────────────────────────────────────────
     group = parser.add_argument_group('data / run')
-    group.add_argument('--data', default='/data/tta/ImageNet_Family/ImageNet_v1', help='clean ImageNet val (EATA Fisher)')
-    group.add_argument('--data_corruption', default='/data/tta/ImageNet_Family/ImageNet_C', help='ImageNet-C root: <root>/{corruption}/{level}/')
-    group.add_argument('--imagenet_variants_root', default='/data/tta/ImageNet_Family', type=str, help='parent of ImageNet_R / ImageNet_Sketch / ImageNet_A / ImageNet_v2')
+    group.add_argument('--data', required=True, help='clean ImageNet validation set, EATA Fisher matrix (exp_run.sh: IMAGENET_VAL_DIR)')
+    group.add_argument('--data_corruption', required=True, help='ImageNet-C root: <root>/{corruption}/{level}/ (exp_run.sh: IMAGENET_C_DIR)')
+    group.add_argument('--imagenet_variants_root', required=True, type=str, help='parent of ImageNet_R / ImageNet_Sketch (exp_run.sh: IMAGENET_VARIANTS_ROOT)')
     group.add_argument('--output', default='./exps', help='log directory of this run')
     group.add_argument('--results_dir', default='', type=str, help='if set, one json per corruption (resume unit: existing json = skip)')
     group.add_argument('--gpu', default=0, type=int, help='GPU id (use with CUDA_VISIBLE_DEVICES)')
@@ -94,8 +94,11 @@ def get_args():
     group.add_argument('--domainnet_source', default='real', type=str, choices=['real', 'sketch', 'clipart', 'painting'],
                        help='--target_dataset domainnet_<domain>: source domain of the DomainNet-126 source model')
     group.add_argument('--domainnet_checkpoint_dir', default='', type=str,
-                       help="DomainNet-126 source checkpoints (our own ResNet-50 GN / ViT-B/16 source models, seed 2020 only); "
-                            "'' = /home1/irteam/TTA/domainnet126_source_models/ckpt")
+                       help="directory of the DomainNet-126 source checkpoints (ResNet-50 GN / ViT-B/16 source models, seed 2020); "
+                            "required with --target_dataset domainnet_<domain> (exp_run.sh: DOMAINNET_CHECKPOINT_DIR)")
+    group.add_argument('--domainnet_root', default='', type=str,
+                       help='DomainNet-126 image root: <root>/<domain>/<class>/*.jpg; required with --target_dataset domainnet_<domain> '
+                            '(exp_run.sh: DOMAINNET_ROOT)')
     group.add_argument('--domainnet_image_list', default='', type=str,
                        help="image list 'relative/path label' replacing the default list of the target domain "
                             "(e.g. the source-domain test split, to verify a source model)")
@@ -217,7 +220,7 @@ def build_target_dataset_loader(args):
     elif args.target_dataset == 'imagenet_sketch':
         root = f'{args.imagenet_variants_root}/ImageNet_Sketch'; mask = None
     elif args.target_dataset.startswith('domainnet_'):               # DomainNet-126 (AdaContrast lists, 126 classes, whole domain)
-        target_dataset = _DomainNetList(args.target_dataset.split('_', 1)[1], list_path=args.domainnet_image_list); mask = None
+        target_dataset = _DomainNetList(args.target_dataset.split('_', 1)[1], root=args.domainnet_root, list_path=args.domainnet_image_list); mask = None
     else:
         raise NotImplementedError(args.target_dataset)
     if not args.target_dataset.startswith('domainnet_'):
@@ -231,8 +234,9 @@ def build_target_dataset_loader(args):
 class _DomainNetList(torch.utils.data.Dataset):
     """DomainNet-126 target domain from the image lists dataset/domainnet126/<domain>_list.txt ('path label'; the lists of
     the AdaContrast protocol, whole domain), or from `list_path`. Test transform = the one our source models were trained
-    with: Resize(256) + CenterCrop(224). Root: /data/tta/domainnet126/, or the environment variable DOMAINNET_ROOT."""
-    def __init__(self, domain, root=os.environ.get('DOMAINNET_ROOT', '/data/tta/domainnet126'), list_path=''):   # DOMAINNET_ROOT: image root of another server
+    with: Resize(256) + CenterCrop(224)."""
+    def __init__(self, domain, root, list_path=''):
+        assert root, '--domainnet_root is required for DomainNet-126 (exp_run.sh: DOMAINNET_ROOT)'
         from PIL import Image
         from torchvision import transforms
         repo_root = os.path.dirname(os.path.abspath(__file__))
@@ -257,7 +261,8 @@ DOMAINNET_BOTTLENECK_DIM = 256                                    # ResNet-50 GN
 def build_domainnet_source_model(args):
     """DomainNet-126 source model (126 classes) of the architecture --model, trained on the domain --domainnet_source
     (seed 2020): ResNet-50 GN with a linear bottleneck before the classifier, ViT-B/16 with the plain linear head."""
-    checkpoint_dir = args.domainnet_checkpoint_dir or '/home1/irteam/TTA/domainnet126_source_models/ckpt'
+    assert args.domainnet_checkpoint_dir, '--domainnet_checkpoint_dir is required for DomainNet-126 (exp_run.sh: DOMAINNET_CHECKPOINT_DIR)'
+    checkpoint_dir = args.domainnet_checkpoint_dir
     if args.model == 'resnet50_gn_timm':
         # linear bottleneck before the classifier (no normalization, no activation; the usual DomainNet-126 source
         # architecture of SHOT / AdaContrast without their BatchNorm):

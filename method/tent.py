@@ -6,7 +6,7 @@ from copy import deepcopy
 import torch
 import torch.nn as nn
 import torch.jit
-# MixTTA plug-in (official implementation, MixTTA-rebuttal/tent.py). Active only with --plugin_mixtta 1:
+# MixTTA plug-in 
 #   the target norm layers are wrapped into LoRA-FC layers and the optimizer is rebuilt over affine+LoRA params;
 #   spectral projection of the LoRA gradients runs before optimizer.step(). With the flag off nothing below is executed.
 from method.mixtta import get_mixtta_model_optim, get_mixtta_layer_names, spectral_projection

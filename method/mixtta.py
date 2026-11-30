@@ -1,4 +1,3 @@
-# #440 MixTTA 공식 코드 축자 import — /home/eccv26/MixTTA-rebuttal/MixTTA.py (rebuttal 판, 2026-09). 변경 없음. (구판 대비 _logging 의 feature.detach() 1줄이 추가된 판)
 from copy import deepcopy
 
 import torch

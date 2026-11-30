@@ -7,7 +7,7 @@ import torch.jit
 
 import math
 import torch.nn.functional as F
-# MixTTA plugin (official implementation, MixTTA-rebuttal/eata.py; 2026-09-29). Active only with --plugin_mixtta 1.
+# MixTTA plugin 
 #   (The official eata.py calls an undefined `get_extent_layer_names`; get_mixtta_layer_names is the imported name.)
 from method.mixtta import get_mixtta_model_optim, get_mixtta_layer_names, spectral_projection
 from method.mixtta import set_record_feature, clear_feature_record, filter_feature_record

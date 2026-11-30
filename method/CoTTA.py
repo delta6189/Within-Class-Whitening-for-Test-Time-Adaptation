@@ -18,8 +18,7 @@ The online prediction is the pseudo-label of step 1.
 
 Hyper-parameters: declared in main.py get_args(), group "CoTTA", with the official ImageNet values as defaults
 (in the official code the last four are literals inside `forward_and_adapt`):
-    --cotta_lr_resnet 0.01 (official, ResNet-50) | --cotta_lr_vit 0.002 (0.0025 until 2026-10-05; the paper has no ViT
-    classification setting. 0.04 and 0.01 collapse ViT-B/16 within the first corruption: lr screen in main.py get_args())
+    --cotta_lr_resnet 0.01 (official, ResNet-50) | --cotta_lr_vit 0.002 
     --cotta_teacher_momentum 0.999 | --cotta_restore_probability 0.001 | --cotta_augmentation_threshold 0.1 | --cotta_num_augmentations 32
 Fixed as in the official setup_optimizer / config: SGD, momentum 0.9, dampening 0, weight decay 0, Nesterov; one step
 per batch; non-episodic.

@@ -13,7 +13,7 @@ import numpy as np
 import torchvision
 from einops import rearrange
 from method import WCW                      # WCW plug-in: the PLPD patch-shuffle view is excluded from the running statistics (transformed, not accumulated)
-# MixTTA plugin (official implementation, MixTTA-rebuttal/recap_plpd.py; 2026-09-29). Active only with --plugin_mixtta 1:
+# MixTTA plugin 
 #   LoRA-FC layers injected in the ctor (on the raw model, so layer names match), projection before optimizer.step().
 from method.mixtta import get_mixtta_model_optim, get_mixtta_layer_names, spectral_projection
 from method.mixtta import set_record_feature, clear_feature_record, filter_feature_record
@@ -69,7 +69,6 @@ class ReCAP(nn.Module):
 
     def _refresh_prob_aug(self, scale = 0.1):
         """prob_aug[i,j] = exp(0.5 * (w_i-w_j)^T R (w_i-w_j)),  R = sigma * tau / scale.
-        #440: sigma is either the paper's per-channel variance vector (d,) or a full test covariance (d,d).
         Both through Q = W R W^T (C x C): (w_i-w_j)^T R (w_i-w_j) = Q_ii + Q_jj - 2 Q_ij  (no (C,C,d) tensor)."""
         with torch.no_grad():
             W = self.W.detach().float()
