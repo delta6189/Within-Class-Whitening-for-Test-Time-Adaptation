@@ -69,7 +69,7 @@ The sample orders of the label-shift scenario are included in `dataset/` for see
   ```
 
 - **DomainNet-126 source models** (126 classes, one per source domain) are available as a single archive,
-  [`domainnet126_source_models.zip`](https://drive.google.com/file/d/<GOOGLE_DRIVE_FILE_ID>/view) (1.6 GB).
+  [`domainnet126_source_models.zip`](https://drive.google.com/file/d/1XUQuQgn-uPXX-Zc_jPq8LKflxI1U78F5/view) (1.6 GB).
   Unzip it and pass the extracted directory as `DOMAINNET_CHECKPOINT_DIR` (`--domainnet_checkpoint_dir`):
 
   ```bash
