@@ -26,9 +26,14 @@ transforms the penultimate feature before the fixed linear head:
 </p>
 
 The implementation is `method/WCW.py` (class `WCW`, a forward pre-hook on the classifier head).
-The hyperparameters of Table 4 of the paper are the defaults of `main.py`: warm-up of 24 batches and
-`N < 2D` (`--wcw_warmup_batches`, `--wcw_min_samples_per_dim`), refresh every 10 batches
-(`--wcw_refresh_period`), and the regularizer 0.01 times the mean eigenvalue (`--wcw_shrinkage`).
+The hyperparameters of Table 4 of the paper are the defaults of `main.py`:
+
+| Hyperparameter | Default | Argument |
+|:--|:--|:--|
+| Warm-up | identity for the first 24 batches | `--wcw_warmup_batches 24` |
+| Warm-up | identity while `N < 2D` | `--wcw_min_samples_per_dim 2` |
+| Refresh of the whitening operator | every 10 batches | `--wcw_refresh_period 10` |
+| Regularizer ε | 0.01 times the mean eigenvalue | `--wcw_shrinkage 0.01` |
 
 ## Getting Started
 
@@ -48,6 +53,7 @@ pip install timm==1.0.25 einops
 | [ImageNet-C](https://zenodo.org/record/2235448) | `IMAGENET_C_DIR` (`--data_corruption`) | `<root>/<corruption>/<severity>/<class>/*.JPEG` |
 | [ImageNet-R](https://github.com/hendrycks/imagenet-r), [ImageNet-Sketch](https://github.com/HaohanWang/ImageNet-Sketch) | `IMAGENET_VARIANTS_ROOT` (`--imagenet_variants_root`) | `<root>/ImageNet_R/`, `<root>/ImageNet_Sketch/` |
 | ImageNet validation set | `IMAGENET_VAL_DIR` (`--data`) | standard class folders; used only by EATA (Fisher matrix) |
+| [DomainNet](http://ai.bu.edu/M3SDA/) (126-class subset) | `DOMAINNET_ROOT` (`--domainnet_root`) | `<root>/<domain>/<class>/*.jpg`; the image lists are in `dataset/domainnet126/` |
 
 The sample orders of the label-shift scenario are included in `dataset/` for seeds 2023, 2024 and 2025.
 
@@ -62,7 +68,25 @@ The sample orders of the label-shift scenario are included in `dataset/` for see
   torch.save(m.state_dict(), 'models/resnet50_gn_a1h2-8fe6c4d0.pth')
   ```
 
-- The source-feature variance files of ReCAP (`utils/cov_vitbase_timm.npy`, `utils/cov_resnet50_gn_timm.npy`) are included.
+- **DomainNet-126 source models** (126 classes, one per source domain) are available as a single archive,
+  [`domainnet126_source_models.zip`](https://drive.google.com/file/d/<GOOGLE_DRIVE_FILE_ID>/view) (1.6 GB).
+  Unzip it and pass the extracted directory as `DOMAINNET_CHECKPOINT_DIR` (`--domainnet_checkpoint_dir`):
+
+  ```bash
+  unzip domainnet126_source_models.zip      # creates domainnet126_source_models/
+  ```
+
+  | Backbone | File (`<source>` = `real`, `sketch`, `clipart`, `painting`) | Size |
+  |:--|:--|:--|
+  | ResNet-50 GN, 256-dimensional bottleneck | `best_domainnet126_<source>_2020_resnet50_gn_timm_pretrained_bottleneck256.pth` | 92 MB each |
+  | ViT-B/16 | `best_domainnet126_<source>_2020_vitbase_timm_in21k.pth` | 328 MB each |
+
+  Both follow the DomainNet-126 protocol of [AdaContrast](https://github.com/DianCh/AdaContrast) (the same 126-class
+  image lists). As in AdaContrast, the ResNet-50 GN source models have a 256-dimensional bottleneck between the pooled
+  feature and the classifier; here it is a single linear layer without batch normalization, and the plug-ins act on
+  the 256-dimensional bottleneck feature. ViT-B/16 keeps its plain linear head.
+
+- The source-feature variance files of ReCAP (`utils/cov_*.npy`) are included for ImageNet and for every DomainNet-126 source model.
 
 ## Usage
 
@@ -84,13 +108,14 @@ SCENARIO=domainnet DOMAINNET_SOURCE=real DOMAINNET_TARGET=clipart GPU=0 bash exp
 for seed in 2023 2024 2025; do METHOD=sar PLUGIN=wcw SEED=$seed GPU=0 bash exp_run.sh; done
 ```
 
-| Variable | Values | Paper |
-|:--|:--|:--|
-| `MODEL` | `vitbase_timm`, `resnet50_gn_timm` | ViT-B/16, ResNet-50 GN |
-| `METHOD` | `source`, `sar`, `deyo`, `recap` (also `no_adapt`, `tent`, `eata`, `cotta`) | Source, SAR, DeYO, ReCAP |
-| `PLUGIN` | `none`, `wcw`, `neo`, `tca`, `mixtta` (continual: `wcw_continual`, `neo_continual`) | —, +WCW, +NEO, +TCA, +MixTTA |
-| `SCENARIO` | `normal`, `label_shifts`, `batch_size_1`, `mixed_shifts`, `imagenet_r`, `imagenet_sketch` (also `continual`, `domainnet`) | Mild, Label shifts, Batch size 1, Mixed shifts, IN-R, IN-Sketch |
-| `SEED` | `2023`, `2024`, `2025` | the three seeds of every reported mean ± std |
+| Variable | Values | Paper | `main.py` argument |
+|:--|:--|:--|:--|
+| `MODEL` | `vitbase_timm`, `resnet50_gn_timm` | ViT-B/16, ResNet-50 GN | `--model` |
+| `METHOD` | `source`, `sar`, `deyo`, `recap` (also `no_adapt`, `tent`, `eata`, `cotta`) | Source, SAR, DeYO, ReCAP | `--method` |
+| `PLUGIN` | `none`, `wcw`, `neo`, `tca`, `mixtta` (continual: `wcw_continual`, `neo_continual`) | —, +WCW, +NEO, +TCA, +MixTTA | `--plugin_wcw`, `--plugin_tca`, `--plugin_mixtta` |
+| `SCENARIO` | `normal`, `label_shifts`, `batch_size_1`, `mixed_shifts` (also `continual`) | Mild, Label shifts, Batch size 1, Mixed shifts | `--exp_type` |
+| `SCENARIO` | `imagenet_r`, `imagenet_sketch` (also `domainnet`) | IN-R, IN-Sketch | `--target_dataset` |
+| `SEED` | `2023`, `2024`, `2025` | the three seeds of every reported mean ± std | `--seed` |
 
 The log and one JSON per corruption are written to `output/<MODEL>.<SCENARIO>.<METHOD>+<PLUGIN>.<SEED>/`;
 a rerun skips the corruptions whose JSON already exists. A batch-size-1 run takes several hours.
@@ -101,11 +126,6 @@ A single run without the runner:
 python main.py --model vitbase_timm --method deyo --plugin_wcw 1 --exp_type normal --seed 2023 \
   --data_corruption /path/to/ImageNet-C --imagenet_variants_root /path/to/imagenet_variants --data /path/to/imagenet/val
 ```
-
-`--method {deyo, sar, recap}` selects the TTA method (`--method deyo --lr_multiplier 0` is the frozen backbone, i.e. Source),
-`--plugin_wcw 1` adds WCW, `--plugin_tca 1` adds TCA, `--plugin_mixtta 1` adds MixTTA, and
-`--plugin_wcw 1 --wcw_transform center_only --wcw_warmup_batches 0 --wcw_refresh_period 1` is NEO.
-`--exp_type {normal, label_shifts, bs1, mix_shifts}` and `--target_dataset {imagenet_r, imagenet_sketch}` select the scenario.
 
 ## Results
 
