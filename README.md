@@ -69,17 +69,21 @@ The sample orders of the label-shift scenario are included in `dataset/` for see
   ```
 
 - **DomainNet-126 source models** (126 classes, one per source domain) are available as a single archive,
-  [`domainnet126_source_models.zip`](https://drive.google.com/file/d/1XUQuQgn-uPXX-Zc_jPq8LKflxI1U78F5/view) (1.6 GB).
-  Unzip it and pass the extracted directory as `DOMAINNET_CHECKPOINT_DIR` (`--domainnet_checkpoint_dir`):
+  [`domainnet126_source_models.tar.gz`](https://drive.google.com/file/d/1y63q-XdJv8m1GuCeDGEWBYtUCLQgy_vd/view) (1.5 GB).
+  Besides the checkpoints, it contains the training code, the training logs and the train/test splits of the source models.
+  Extract it and pass its `ckpt/` directory as `DOMAINNET_CHECKPOINT_DIR` (`--domainnet_checkpoint_dir`):
 
   ```bash
-  unzip domainnet126_source_models.zip      # creates domainnet126_source_models/
+  tar xzf domainnet126_source_models.tar.gz      # creates domainnet126_source_models/
+  export DOMAINNET_CHECKPOINT_DIR=$PWD/domainnet126_source_models/ckpt
   ```
 
-  | Backbone | File (`<source>` = `real`, `sketch`, `clipart`, `painting`) | Size |
-  |:--|:--|:--|
-  | ResNet-50 GN, 256-dimensional bottleneck | `best_domainnet126_<source>_2020_resnet50_gn_timm_pretrained_bottleneck256.pth` | 92 MB each |
-  | ViT-B/16 | `best_domainnet126_<source>_2020_vitbase_timm_in21k.pth` | 328 MB each |
+  | Path in the archive | Content |
+  |:--|:--|
+  | `ckpt/best_domainnet126_<source>_2020_resnet50_gn_timm_pretrained_bottleneck256.pth` | ResNet-50 GN with a 256-dimensional bottleneck, 92 MB each |
+  | `ckpt/best_domainnet126_<source>_2020_vitbase_timm_in21k.pth` | ViT-B/16, 328 MB each |
+  | `train/` | training script, launchers and training logs |
+  | `splits/` | train/test splits of the four domains (`<source>` = `real`, `sketch`, `clipart`, `painting`) |
 
   Both follow the DomainNet-126 protocol of [AdaContrast](https://github.com/DianCh/AdaContrast) (the same 126-class
   image lists). As in AdaContrast, the ResNet-50 GN source models have a 256-dimensional bottleneck between the pooled
