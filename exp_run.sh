@@ -31,13 +31,13 @@ case "$METHOD" in
 esac
 
 ### Plug-in ###
-NEO_FLAGS="--plugin_wcw 1 --wcw_transform center_only --wcw_warmup_batches 0 --wcw_refresh_period 1"
+NEO_FLAGS="--plugin_wcw 1 --wcw_transform center_only --wcw_warmup_batches 0 --wcw_refresh_period 1 --wcw_gamma 0"
 case "$PLUGIN" in
     none)          PLUGIN_FLAGS="--plugin_wcw 0" ;;
     wcw)           PLUGIN_FLAGS="--plugin_wcw 1" ;;
     wcw_continual) PLUGIN_FLAGS="--plugin_wcw 1 --wcw_decay 0.99" ;;
     neo)           PLUGIN_FLAGS="$NEO_FLAGS" ;;
-    neo_continual) PLUGIN_FLAGS="$NEO_FLAGS --wcw_decay 0.9" ;;
+    neo_continual) PLUGIN_FLAGS="$NEO_FLAGS --wcw_decay 0.9 --wcw_official_neo_continual 1" ;;
     tca)           PLUGIN_FLAGS="--plugin_tca 1" ;;
     mixtta)        PLUGIN_FLAGS="--plugin_wcw 0 --plugin_mixtta 1" ;;
     *) echo "unknown PLUGIN=$PLUGIN"; exit 2 ;;
