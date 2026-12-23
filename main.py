@@ -3,7 +3,7 @@
 Built on the Tent / EATA / SAR / DeYO / ReCAP reference code. The adaptation methods live in method/{tent,eata,sar,
 deyo,recap}.py; the plug-ins are switched by flags and attached here for every method:
     WCW    --plugin_wcw 1                               (method/WCW.py, forward pre-hook on the classifier head)
-    NEO    --plugin_wcw 1 --wcw_transform center_only --wcw_warmup_batches 0 --wcw_refresh_period 1
+    NEO    --plugin_wcw 1 --wcw_transform center_only --wcw_warmup_batches 0 --wcw_refresh_period 1 --wcw_gamma 0
     TCA    --plugin_tca 1                               (method/TCA.py, post-hoc per corruption, official code)
     MixTTA --plugin_mixtta 1                            (method/mixtta.py inside the method files; target layers = the
                                                          released repository's per-backbone defaults unless overridden)
