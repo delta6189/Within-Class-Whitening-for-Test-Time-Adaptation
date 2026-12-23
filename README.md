@@ -142,7 +142,7 @@ Since MixTTA requires parameter updates, the Source+MixTTA row is left blank.
 <img src="./figures/main_results_resnet50_gn.png" alt="Main results on ResNet-50 GN" width="80%" />
 </p>
 
-**ViT-B/16** (Table 6 of the paper)
+**ViT-B/16** (Table 1 of the paper)
 
 <p align="center">
 <img src="./figures/main_results_vit_b16.png" alt="Main results on ViT-B/16" width="80%" />
