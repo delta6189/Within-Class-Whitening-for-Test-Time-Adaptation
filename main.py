@@ -8,7 +8,7 @@ deyo,recap}.py; the plug-ins are switched by flags and attached here for every m
     MixTTA --plugin_mixtta 1                            (method/mixtta.py inside the method files; target layers = the
                                                          released repository's per-backbone defaults unless overridden)
 Every baseline / plug-in hyper-parameter is an argparse default equal to the value of its released repository (paper
-Table 4); the runner exp_run.sh passes only the method / scenario / WCW flags.
+Table 7); the runner exp_run.sh passes only the method / scenario / WCW flags.
 Names: the arguments and variables inherited from the released baseline repositories keep their original names
 (--exp_type bs1 | mix_shifts, --e_margin, --plpd_threshold, --if_shuffle, ...: the baseline files read them by these
 names); everything added by this repository is spelled out.
