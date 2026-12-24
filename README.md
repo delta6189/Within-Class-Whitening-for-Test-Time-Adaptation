@@ -26,7 +26,7 @@ transforms the penultimate feature before the fixed linear head:
 </p>
 
 The implementation is `method/WCW.py` (class `WCW`, a forward pre-hook on the classifier head).
-The hyperparameters of Table 7 of the paper are the defaults of `main.py`:
+The hyperparameters of Table 12 of the paper are the defaults of `main.py`:
 
 | Hyperparameter | Default | Argument |
 |:--|:--|:--|
@@ -148,7 +148,7 @@ Since MixTTA requires parameter updates, the Source+MixTTA row is left blank.
 <img src="./figures/main_results_vit_b16.png" alt="Main results on ViT-B/16" width="80%" />
 </p>
 
-The hyperparameters of every method are listed in Table 7 of the paper and are the defaults of `main.py`.
+The hyperparameters of every method are listed in Table 12 of the paper and are the defaults of `main.py`.
 
 ## Acknowledgment
 
