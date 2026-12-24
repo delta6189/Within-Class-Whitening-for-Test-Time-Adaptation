@@ -1,4 +1,4 @@
-# Do Not Cross the Boundary: Within-Class Whitening for Test-Time Adaptation
+# [ICLR 2027] Do Not Cross the Boundary: Within-Class Whitening for Test-Time Adaptation
 
 This is the official repository for **Within-Class Whitening (WCW)**, a plug-in for test-time
 adaptation (TTA) that whitens the penultimate features with the class-averaged within-class
