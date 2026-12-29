@@ -3,7 +3,7 @@
 This is the official repository for **Within-Class Whitening (WCW)**, a plug-in for test-time
 adaptation (TTA) that whitens the penultimate features with the class-averaged within-class
 covariance estimated online from the model's own predictions. WCW needs neither backpropagation
-nor source statistics, and it is attached to parameter-updating TTA methods (SAR, DeYO, ReCAP) or
+nor source statistics, and it can be integrated into parameter-updating TTA methods (SAR, DeYO, ReCAP) or
 to a frozen backbone.
 
 ## Overview
