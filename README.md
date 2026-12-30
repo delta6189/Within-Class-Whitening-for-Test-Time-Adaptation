@@ -2,7 +2,7 @@
 
 [![OpenReview](https://img.shields.io/badge/OpenReview-ICLR%202027-8c1b13.svg)](https://openreview.net/forum?id=RRmA0m7gUL)
 [![arXiv](https://img.shields.io/badge/arXiv-2612.46136-b31b1b.svg)](https://arxiv.org/abs/2612.46136)
-![Visitors](https://api.visitorbadge.io/api/VisitorHit?user=delta6189&repo=Within-Class-Whitening-for-Test-Time-Adaptation&countColor=%237B1E7A)
+![Visitors](https://api.visitorbadge.io/api/VisitorHit?user=delta6189&repo=Within-Class-Whitening-for-Test-Time-Adaptation&countColor=%237B1E7A&style=flat)
 
 This is the official repository for **Within-Class Whitening (WCW)**, a plug-in for test-time
 adaptation (TTA) that whitens the penultimate features with the class-averaged within-class
