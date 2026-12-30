@@ -1,4 +1,9 @@
-# [ICLR 2027] Do Not Cross the Boundary: Within-Class Whitening for Test-Time Adaptation [![openreview](https://myhits.vercel.app/api/hit/https%3A%2F%2Fopenreview.net%2Fforum%3Fid%3DRRmA0m7gUL?color=red&label=openreview&size=small)](https://openreview.net/forum?id=RRmA0m7gUL) [![arXiv](https://shields.io)]([https://arxiv.org](https://arxiv.org/abs/2612.46136)) ![](https://api.visitorbadge.io/api/VisitorHit?user=estruyf&repo=github-visitors-badge&countColor=%237B1E7A)
+# [ICLR 2027] Do Not Cross the Boundary: Within-Class Whitening for Test-Time Adaptation 
+
+[![OpenReview](https://img.shields.io/badge/OpenReview-ICLR%202027-8c1b13.svg)](https://openreview.net/forum?id=RRmA0m7gUL)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.46136-b31b1b.svg)](https://arxiv.org/abs/2612.46136)
+![Visitors](https://api.visitorbadge.io/api/VisitorHit?user=delta6189&repo=delta6189
+Within-Class-Whitening-for-Test-Time-Adaptation&countColor=%237B1E7A)
 
 This is the official repository for **Within-Class Whitening (WCW)**, a plug-in for test-time
 adaptation (TTA) that whitens the penultimate features with the class-averaged within-class
